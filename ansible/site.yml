@@ -1,0 +1,67 @@
+---
+- name: Apply Baseline Security Hardening Across All Tiers
+  hosts: all
+  become: true
+  roles:
+    - common_hardening
+
+- name: Provision Backend Application Tier
+  hosts: app_servers
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+
+  pre_tasks:
+    - name: Mark current backend node as draining in Load Balancer
+      ansible.builtin.set_fact:
+        drain_node: true
+
+    - name: Reconfigure Load Balancer to drain traffic from {{ inventory_hostname }}
+      ansible.builtin.template:
+        src: roles/nginx_lb/templates/oci-lb.conf.j2
+        dest: /etc/nginx/conf.d/oci-lb.conf
+        mode: '0644'
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['loadbalancers'] }}"
+
+    - name: Gracefully reload Load Balancer Nginx to isolate {{ inventory_hostname }}
+      ansible.builtin.shell: nginx -t && nginx -s reload
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['loadbalancers'] }}"
+  roles:
+    - app_tier
+  post_tasks:
+    - name: Verify local Nginx health endpoint responds with HTTP 200 and target version
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/"
+        return_content: true
+        status_code: 200
+      register: health_check
+      until: >
+        health_check.status == 200 and
+        ('"version": "' + app_release_version + '"') in health_check.content
+      retries: 5
+      delay: 2
+
+    - name: Unmark current backend node as draining
+      ansible.builtin.set_fact:
+        drain_node: false
+
+    - name: Restore {{ inventory_hostname }} into Load Balancer active pool
+      ansible.builtin.template:
+        src: roles/nginx_lb/templates/oci-lb.conf.j2
+        dest: /etc/nginx/conf.d/oci-lb.conf
+        mode: '0644'
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['loadbalancers'] }}"
+
+    - name: Reload Load Balancer Nginx to resume traffic to {{ inventory_hostname }}
+      ansible.builtin.shell: nginx -t && nginx -s reload
+      delegate_to: "{{ item }}"
+      loop: "{{ groups['loadbalancers'] }}"
+
+- name: Provision Reverse Proxy Load Balancer Tier
+  hosts: loadbalancers
+  become: true
+  roles:
+    - nginx_lb

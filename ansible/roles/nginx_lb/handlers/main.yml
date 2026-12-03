@@ -1,0 +1,3 @@
+---
+- name: Reload LB Nginx
+  ansible.builtin.shell: nginx -t && nginx -s reload

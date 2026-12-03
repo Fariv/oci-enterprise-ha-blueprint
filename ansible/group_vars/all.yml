@@ -1,0 +1,8 @@
+---
+ops_admin_user: opsadmin
+ops_admin_groups:
+  - wheel
+ssh_hardening_rules:
+  - { regexp: '^#?PasswordAuthentication', line: 'PasswordAuthentication no' }
+  - { regexp: '^#?PermitEmptyPasswords', line: 'PermitEmptyPasswords no' }
+  - { regexp: '^#?X11Forwarding', line: 'X11Forwarding no' }

@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends openssh-client curl unzip gnupg ca-certificates && \
+    pip install --no-cache-dir ansible-core && \
+    curl -fsSL https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip -o tf.zip && \
+    unzip tf.zip -d /usr/local/bin && rm tf.zip && \
+    rm -rf /var/lib/apt/lists/*
+WORKDIR /workspace
+
+CMD ["sleep", "infinity"]

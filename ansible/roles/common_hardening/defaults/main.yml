@@ -1,0 +1,5 @@
+---
+ops_admin_user: opsadmin
+ops_admin_groups:
+  - wheel
+ssh_hardening_rules: []

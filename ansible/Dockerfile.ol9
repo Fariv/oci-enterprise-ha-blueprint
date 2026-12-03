@@ -1,0 +1,12 @@
+FROM container-registry.oracle.com/os/oraclelinux:9
+
+RUN dnf -y update && \
+    dnf -y install openssh-server python3 sudo firewalld iproute procps-ng && \
+    dnf clean all && \
+    ssh-keygen -A && \
+    mkdir -p /root/.ssh && \
+    chmod 700 /root/.ssh
+
+EXPOSE 22
+
+CMD ["/usr/sbin/sshd", "-D"]

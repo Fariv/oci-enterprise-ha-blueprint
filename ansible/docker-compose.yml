@@ -1,0 +1,45 @@
+services:
+  oci-control:
+    build: 
+      context: .
+      dockerfile: Dockerfile.control
+    container_name: oci-control
+    environment:
+      - ANSIBLE_CONFIG=/workspace/ansible/ansible.cfg
+    volumes:
+      - ..:/workspace
+    networks:
+      - oci-vcn-net
+  
+  oci-lb-01:
+    build:
+      context: .
+      dockerfile: Dockerfile.ol9
+    container_name: oci-lb-01
+    hostname: oci-lb-01
+    ports:
+      - "8088:80"
+    networks:
+      - oci-vcn-net
+
+  oci-app-01:
+    build: 
+      context: .
+      dockerfile: Dockerfile.ol9
+    container_name: oci-app-01
+    hostname: oci-app-01
+    networks:
+      - oci-vcn-net
+
+  oci-app-02:
+    build: 
+      context: .
+      dockerfile: Dockerfile.ol9
+    container_name: oci-app-02
+    hostname: oci-app-02
+    networks:
+      - oci-vcn-net
+    
+networks:
+  oci-vcn-net:
+    driver: bridge

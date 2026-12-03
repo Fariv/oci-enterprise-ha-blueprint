@@ -1,0 +1,34 @@
+---
+- name: Install Nginx on Load Balancer node
+  ansible.builtin.dnf:
+    name: nginx
+    state: present
+  tags: [lb, packages]
+
+- name: Render upstream load balancing configuration
+  ansible.builtin.template:
+    src: oci-lb.conf.j2
+    dest: /etc/nginx/conf.d/oci-lb.conf
+    mode: '0644'
+  notify: Reload LB Nginx
+  tags: [lb, config]
+
+- name: Disable default port 80 server block in nginx.conf
+  ansible.builtin.lineinfile:
+    path: /etc/nginx/nginx.conf
+    regexp: '^\s*listen\s+80;'
+    line: '        # listen 80 disabled for LB'
+  notify: Reload LB Nginx
+  tags: [lb, config]
+
+- name: Check if LB Nginx is already running
+  ansible.builtin.command: pgrep nginx
+  register: lb_nginx_proc
+  failed_when: false
+  changed_when: false
+  tags: [lb, service]
+
+- name: Start LB Nginx daemon if not running
+  ansible.builtin.command: /usr/sbin/nginx
+  when: lb_nginx_proc.rc != 0
+  tags: [lb, service]

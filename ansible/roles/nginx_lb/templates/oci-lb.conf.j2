@@ -1,0 +1,18 @@
+{% set lb_host = hostvars[groups['loadbalancers'][0]] %}
+upstream backend_pool {
+{% for host in groups['app_servers'] %}
+    server {{ hostvars[host]['inventory_hostname'] }}:80 max_fails={{ lb_host['lb_max_fails'] }} fail_timeout={{ lb_host['lb_fail_timeout'] }} {% if hostvars[host]['drain_node'] | default(false) %} down {% endif %};
+{% endfor %}
+}
+
+server {
+    listen {{ lb_host['lb_listen_port'] }} default_server;
+    server_name _;
+
+    location / {
+        proxy_pass http://backend_pool;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_next_upstream error timeout http_502 http_503 http_504;
+    }
+}

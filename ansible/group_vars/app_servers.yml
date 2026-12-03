@@ -1,0 +1,3 @@
+---
+app_service_name: "oci-enterprise-api"
+app_release_version: "1.0.2"

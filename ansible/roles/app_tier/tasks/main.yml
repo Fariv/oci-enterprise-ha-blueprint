@@ -1,0 +1,25 @@
+---
+- name: Install Nginx on Oracle Linux 9
+  ansible.builtin.dnf:
+    name: nginx
+    state: present
+  tags: [app, packages]
+
+- name: Render node health and Fault Domain response page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /usr/share/nginx/html/index.html
+    mode: '0644'
+  tags: [app, config]
+
+- name: Check if Nginx is already running
+  ansible.builtin.command: pgrep nginx
+  register: app_nginx_proc
+  failed_when: false
+  changed_when: false
+  tags: [app, service]
+
+- name: Start Nginx daemon if not running
+  ansible.builtin.command: /usr/sbin/nginx
+  when: app_nginx_proc.rc != 0
+  tags: [app, service]

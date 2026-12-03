@@ -1,0 +1,4 @@
+---
+lb_listen_port: 80
+lb_max_fails: 2
+lb_fail_timeout: "5s"
