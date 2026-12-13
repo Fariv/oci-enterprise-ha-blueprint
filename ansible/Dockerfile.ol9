@@ -9,4 +9,6 @@ RUN dnf -y update && \
 
 EXPOSE 22
 
-CMD ["/usr/sbin/sshd", "-D"]
+CMD ["sh", "-c", "[ -x /usr/sbin/nginx ] && /usr/sbin/nginx; exec /usr/sbin/sshd -D"]
+
+  

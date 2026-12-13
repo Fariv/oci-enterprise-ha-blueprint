@@ -5,6 +5,12 @@
   roles:
     - common_hardening
 
+- name: Provision Reverse Proxy Load Balancer Tier
+  hosts: loadbalancers
+  become: true
+  roles:
+    - nginx_lb
+
 - name: Provision Backend Application Tier
   hosts: app_servers
   become: true
@@ -23,11 +29,13 @@
         mode: '0644'
       delegate_to: "{{ item }}"
       loop: "{{ groups['loadbalancers'] }}"
+      when: (groups['loadbalancers'] | default([])) | length > 0
 
     - name: Gracefully reload Load Balancer Nginx to isolate {{ inventory_hostname }}
       ansible.builtin.shell: nginx -t && nginx -s reload
       delegate_to: "{{ item }}"
       loop: "{{ groups['loadbalancers'] }}"
+      when: (groups['loadbalancers'] | default([])) | length > 0
   roles:
     - app_tier
   post_tasks:
@@ -54,14 +62,10 @@
         mode: '0644'
       delegate_to: "{{ item }}"
       loop: "{{ groups['loadbalancers'] }}"
+      when: (groups['loadbalancers'] | default([])) | length > 0
 
     - name: Reload Load Balancer Nginx to resume traffic to {{ inventory_hostname }}
       ansible.builtin.shell: nginx -t && nginx -s reload
       delegate_to: "{{ item }}"
       loop: "{{ groups['loadbalancers'] }}"
-
-- name: Provision Reverse Proxy Load Balancer Tier
-  hosts: loadbalancers
-  become: true
-  roles:
-    - nginx_lb
+      when: (groups['loadbalancers'] | default([])) | length > 0

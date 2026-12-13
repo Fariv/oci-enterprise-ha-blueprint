@@ -1,0 +1,11 @@
+tenancy_ocid     = "ocid1.tenancy.oc1..replace_me"
+user_ocid        = "ocid1.user.oc1..replace_me"
+fingerprint      = "00:11:22:33:44:55:66:77:88:99:aa:bb:cc:dd:ee:ff"
+private_key_path = "/root/.oci/oci_api_key.pem"
+region           = "ap-hyderabad-1"
+
+ssh_public_key       = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... your-key"
+ssh_private_key_path = "/root/.ssh/oci_id_ed25519"
+
+# Set to true only when executing from a bastion/VPN with private access to 10.1.10.0/24
+run_ansible = false

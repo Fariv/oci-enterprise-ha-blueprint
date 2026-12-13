@@ -1,0 +1,14 @@
+# Terraform state & caches
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+override.tf
+override.tf.json
+
+# Generated secrets & inventories
+terraform/local/.ssh/
+ansible/inventory.generated.ini
+terraform/**/generated_inventory.ini

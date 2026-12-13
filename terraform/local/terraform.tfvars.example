@@ -1,0 +1,7 @@
+# Optional overrides for local Docker Terraform provisioning
+app_node_count = 2
+lb_host_port   = 8088
+run_ansible    = true
+
+# Uncomment if running Terraform natively on Windows instead of inside oci-control:
+# docker_host = "npipe:////./pipe/docker_engine"
