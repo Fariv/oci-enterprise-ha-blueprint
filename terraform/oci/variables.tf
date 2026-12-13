@@ -23,6 +23,11 @@ variable "region" {
     default = "ap-hyderabad-1"
 }
 
+variable "app_node_count" { 
+    type = number 
+    default = 2
+}
+
 variable "ssh_public_key" {
     type = string
     default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEF8BXTt332mr/wa3G2wLGBA2nIKJZfzYJ4ZyLBtzbwA root@813b2e3a84db"

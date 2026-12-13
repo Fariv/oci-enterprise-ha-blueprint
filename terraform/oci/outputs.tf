@@ -9,7 +9,7 @@ resource "local_file" "ansible_inventory" {
   content         = <<-EOT
     [app_servers]
     %{for idx, inst in oci_core_instance.app_nodes~}
-    ${inst.display_name} ansible_host=${inst.private_ip} fault_domain=FD-${idx + 1}
+    ${inst.display_name} ansible_host=${inst.private_ip} fault_domain=${inst.fault_domain}
     %{endfor~}
 
     [all:vars]

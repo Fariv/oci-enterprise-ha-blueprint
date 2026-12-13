@@ -11,12 +11,17 @@ data "oci_core_images" "ol9" {
   sort_order               = "DESC"
 }
 
+locals {
+  ad_list  = data.oci_identity_availability_domains.ads.availability_domains
+  ad_count = length(local.ad_list)
+}
+
 resource "oci_core_instance" "app_nodes" {
-  count               = 2
+  count               = var.app_node_count
   compartment_id      = oci_identity_compartment.app_comp.id
-  availability_domain = data.oci_identity_availability_domains.ads.availability_domains[0].name
-  fault_domain        = "FAULT-DOMAIN-${count.index + 1}"
-  display_name        = "oci-app-0${count.index + 1}"
+  availability_domain = local.ad_list[count.index % local.ad_count].name
+  fault_domain        = "FAULT-DOMAIN-${(floor(count.index / local.ad_count) % 3) + 1}"
+  display_name        = format("oci-app-%02d", count.index + 1)
   shape               = "VM.Standard.E4.Flex"
 
   shape_config {
@@ -69,7 +74,7 @@ resource "oci_load_balancer_backend_set" "app_backend_set" {
 }
 
 resource "oci_load_balancer_backend" "app_backends" {
-  count            = 2
+  count            = var.app_node_count
   load_balancer_id = oci_load_balancer_load_balancer.enterprise_lb.id
   backendset_name  = oci_load_balancer_backend_set.app_backend_set.name
   ip_address       = oci_core_instance.app_nodes[count.index].private_ip
