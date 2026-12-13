@@ -1,7 +1,7 @@
 {% set lb_host = hostvars[groups['loadbalancers'][0]] %}
 upstream backend_pool {
 {% for host in groups['app_servers'] %}
-    server {{ hostvars[host]['inventory_hostname'] }}:80 max_fails={{ lb_host['lb_max_fails'] }} fail_timeout={{ lb_host['lb_fail_timeout'] }} {% if hostvars[host]['drain_node'] | default(false) %} down {% endif %};
+    server {{ hostvars[host]['inventory_hostname'] }}:{{ hostvars[host]['app_listen_port'] }} max_fails={{ lb_host['lb_max_fails'] }} fail_timeout={{ lb_host['lb_fail_timeout'] }} {% if hostvars[host]['drain_node'] | default(false) %} down {% endif %};
 {% endfor %}
 }
 
